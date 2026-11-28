@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T35 Privacidade no Parque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de aula séria, direta, sem drama; o aluno precisa agir rápido.
+   IDEA: o mapa de trilha de um parque público, onde cada estação é um bloco da aula e as câmeras desenham seus cones.
+   PICTURE: mapa SVG do parque (lago, árvores, trilha, 5 estações numeradas, câmeras com campo de visão em laranja).
+   COLOUR and TYPE: verde de parque dominante, papel claro de suporte, laranja de alerta para câmera e dado exposto; Archivo + Inter.
+   LAYOUT: barra da equipe no topo, abas por parte, conteúdo em bandas; formulários em coluna única calma. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcfa,#0f1a15);--ink:light-dark(#13261d,#e7f0ea);--mut:light-dark(#4d6258,#a9bdb2);
+--park:light-dark(#1d5a3f,#7fd1a3);--parkd:light-dark(#123826,#0b2419);--leaf:light-dark(#e3f0e7,#17291f);
+--line:light-dark(#cfe0d4,#2a4335);--card:light-dark(#ffffff,#15231c);--alert:light-dark(#d9431e,#ff7a55);--alerts:light-dark(#fde9e2,#3a1f16);
+--water:light-dark(#bfe0ea,#1c3a46);--field:light-dark(#ffffff,#0f1a15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:800}h2{font-size:clamp(24px,3vw,32px);font-weight:800}h3{font-size:19px;font-weight:600}
+p{margin:.4em 0 .8em;max-width:70ch}a{color:var(--park)}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--parkd);color:#eaf5ee;padding:10px max(5vw,16px)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.brand{font-family:Archivo;font-weight:800;font-size:17px}.brand small{font:500 13px Inter;opacity:.8;margin-left:8px}
+.teams{display:flex;flex-wrap:wrap;gap:6px}
+.tbtn{min-height:44px;padding:6px 12px;border-radius:8px;border:1px solid #3d6b55;background:transparent;color:#eaf5ee;font:600 14px Inter;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.tbtn[aria-pressed=true]{background:#eaf5ee;color:#123826;border-color:#eaf5ee}
+.tbtn b{font:600 12px Inter;opacity:.75}
+.sync{font-size:13px;opacity:.9}
+.timer{display:flex;gap:8px;align-items:center;font-size:14px}.timer strong{font:800 20px Archivo;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tabs{position:relative;border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+@media(min-width:900px){.tabs{position:sticky;top:0}}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+.tabs a{flex:none;padding:14px 14px;text-decoration:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--alert)}
+.view{display:none}.view.on{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lede{font-size:18px;color:var(--mut)}
+.map{background:var(--leaf);border-radius:16px;overflow:hidden;aspect-ratio:16/11}
+.map svg{width:100%;height:100%;display:block}
+.sched{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:2px}
+.sched li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.sched time{font:800 18px Archivo;color:var(--park);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sched span{color:var(--mut);font-size:15px;display:block}
+.pin{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--alert);color:#fff;font:800 13px Archivo;margin-right:6px;vertical-align:-5px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2vw,24px)}
+.card.leaf{background:var(--leaf);border-color:transparent}
+.law{font-size:13px;font-weight:600;color:var(--park);margin:4px 0 8px}
+.sect{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;font-size:15px;margin:10px 0}
+.sect dt{font-weight:700}.sect dd{margin:0;color:var(--mut)}
+.quick{background:var(--alerts);border-radius:10px;padding:10px 12px;font-size:15px;margin-top:10px}
+.quick b{color:var(--alert)}
+.key{border-left:4px solid var(--park);padding:4px 0 4px 14px;font-size:18px;font-weight:600;max-width:75ch}
+label.f{display:block;font-weight:700;margin:16px 0 6px}
+label.f small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+textarea,input[type=text],select{width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:96px;resize:vertical}
+:focus-visible{outline:3px solid var(--alert);outline-offset:2px}
+button{font:600 15px Inter,sans-serif}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--park);color:var(--bg);border-color:var(--park)}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--alert);border-color:var(--alert);color:#fff}
+.story{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.story li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}
+.story li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--park);color:var(--bg);font:800 14px Archivo}
+.phone{max-width:330px;margin:6px auto;background:var(--parkd);border-radius:26px;padding:16px 14px 22px;color:#eaf5ee}
+.phone .hdr{font-size:13px;opacity:.75;text-align:center;margin-bottom:10px}
+.bub{background:#eaf5ee;color:#13261d;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:15px;margin:8px 0}
+.bub.ad{background:#fff3c7}
+.bub small{display:block;font-size:12px;opacity:.6;margin-top:4px;text-align:right}
+.net{position:relative}.net.mine{border:2px solid var(--alert)}
+.net .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--leaf);color:var(--park)}
+.net.mine .tag{background:var(--alert);color:#fff}
+.net p{font-size:15px}.net .q{font-weight:600}
+.reqlist{display:grid;gap:10px;margin-top:12px}
+.req{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.req .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:700;margin-bottom:4px}
+.chip{padding:2px 8px;border-radius:999px;background:var(--leaf);color:var(--park)}.chip.r{background:var(--alerts);color:var(--alert)}
+.req h4{margin:2px 0;font-size:16px}.req p{margin:2px 0;font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.cols3{grid-template-columns:minmax(0,1fr)}}
+.col h3{padding-bottom:6px;border-bottom:3px solid var(--park);margin-bottom:8px}
+.col:nth-child(2) h3{border-color:var(--alert)}.col:nth-child(3) h3{border-color:var(--water)}
+.mini{font-size:14px;padding:8px 0;border-top:1px solid var(--line)}.mini b{display:block}.mini span{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700;font-size:14px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--mut)}.warn{background:var(--alerts);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px}
+.sub{font-size:13px;color:var(--mut)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:min(720px,92vw);width:100%}
+dialog textarea{min-height:260px;font-size:14px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.sect{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.view.on{animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="brand">T35 · Privacidade no mundo digital<small>Prof. Reginaldo Arakaki · 90 min</small></div>
+  <div class="teams" id="teams" role="group" aria-label="Escolha sua equipe"></div>
+  <div class="timer"><strong id="clock">90:00</strong><span id="blk">Abertura</span><button class="tbtn" id="tgo" type="button">Iniciar</button></div>
+  <div class="sync" id="sync" aria-live="polite">Conectando…</div>
+</div></header>
+
+<nav class="tabs" aria-label="Partes da aula"><div class="wrap scroll">
+  <a href="#roteiro">Roteiro</a><a href="#conceitos">Parte 1 · Conceitos</a><a href="#dinamica-1">Dinâmica 1 · Dois ambientes</a><a href="#dinamica-2">Dinâmica 2 · Caso PassoCerto</a><a href="#plenaria">Plenária</a>
+</div></nav>
+
+<main>
+<!-- ROTEIRO -->
+<section class="view band" id="v-roteiro"><div class="wrap hero">
+  <div>
+    <h1>Quando a câmera do parque deixa de proteger e passa a explorar?</h1>
+    <p class="lede">A mesma imagem pode ter base legal legítima (segurança) e uso abusivo (marketing). O titular quase nunca percebe a diferença. A arquitetura percebe, ou deveria perceber.</p>
+    <ol class="sched">
+      <li><time>00–05</time><div><b>Abertura</b><span>Smart Sampa: 50 mil câmeras, 20 mil com reconhecimento facial, e câmeras da plataforma expostas por meses.</span></div></li>
+      <li><time>05–25</time><div><b><i class="pin">1</i>Conceitos</b><span>Consentimento, privacidade, confidencialidade, integridade, com exemplos de saúde, banking, segurança pública e redes.</span></div></li>
+      <li><time>25–50</time><div><b><i class="pin">2</i>Dinâmica 1</b><span>A) parque com câmeras de segurança. B) vazamento de dados de saúde de cidadãos e VIPs.</span></div></li>
+      <li><time>50–80</time><div><b><i class="pin">3</i>Dinâmica 2</b><span>Caso PassoCerto: pode? 6 redes, DPO e requisitos preventivos e reativos.</span></div></li>
+      <li><time>80–90</time><div><b><i class="pin">4</i>Plenária</b><span>1 requisito preventivo e 1 reativo por equipe. O que o sistema faz pelo titular?</span></div></li>
+    </ol>
+    <p class="note">Escolha sua equipe no topo. Um relator digita; o registro é salvo automaticamente e aparece na Plenária.</p>
+  </div>
+  <figure class="map" style="margin:0" aria-label="Mapa do parque com a trilha da aula e câmeras">
+    <svg viewBox="0 0 640 440" role="img" aria-label="Mapa ilustrado de parque: lago, árvores, trilha com quatro estações e câmeras com campo de visão">
+      <defs>
+        <g id="tr"><circle r="15" fill="#2f7d55"/><circle r="15" cx="-4" cy="-4" fill="#3f9a69"/><circle r="6" cx="-6" cy="-7" fill="#6cc191" opacity=".7"/></g>
+        <g id="cam"><path d="M0 0 L70 -26 L70 26 Z" fill="#ff5a36" opacity=".22"/><rect x="-10" y="-7" width="18" height="14" rx="3" fill="#13261d"/><circle cx="8" r="4" fill="#ff5a36"/></g>
+      </defs>
+      <rect width="640" height="440" fill="#d9ead9"/>
+      <path d="M0 330 Q160 300 250 360 T640 340 V440 H0Z" fill="#cbe2cc"/>
+      <ellipse cx="455" cy="150" rx="120" ry="70" fill="#bfe0ea"/><ellipse cx="440" cy="138" rx="70" ry="30" fill="#d7eef4" opacity=".7"/>
+      <path d="M60 390 C120 300 90 230 180 200 S300 260 330 190 S300 80 420 60 S600 150 560 260 S430 360 330 330" fill="none" stroke="#f6f1e2" stroke-width="22" stroke-linecap="round"/>
+      <path d="M60 390 C120 300 90 230 180 200 S300 260 330 190 S300 80 420 60 S600 150 560 260 S430 360 330 330" fill="none" stroke="#b9a77b" stroke-width="2" stroke-dasharray="6 8"/>
+      <use href="#tr" x="70" y="80"/><use href="#tr" x="110" y="120"/><use href="#tr" x="60" y="160"/><use href="#tr" x="250" y="110"/><use href="#tr" x="220" y="300"/><use href="#tr" x="600" y="60"/><use href="#tr" x="610" y="390"/><use href="#tr" x="160" y="400"/><use href="#tr" x="300" y="40"/><use href="#tr" x="420" y="400"/><use href="#tr" x="30" y="260"/>
+      <use href="#cam" transform="translate(150 170) rotate(20)"/><use href="#cam" transform="translate(360 220) rotate(150)"/><use href="#cam" transform="translate(520 300) rotate(200)"/><use href="#cam" transform="translate(390 40) rotate(80)"/>
+      <g font-family="Archivo" font-weight="800" font-size="16" fill="#fff" text-anchor="middle">
+        <circle cx="180" cy="200" r="16" fill="#d9431e"/><text x="180" y="206">1</text>
+        <circle cx="330" cy="190" r="16" fill="#d9431e"/><text x="330" y="196">2</text>
+        <circle cx="560" cy="250" r="16" fill="#d9431e"/><text x="560" y="256">3</text>
+        <circle cx="330" cy="330" r="16" fill="#13261d"/><text x="330" y="336">4</text>
+      </g>
+      <circle cx="60" cy="390" r="9" fill="#13261d"/>
+    </svg>
+  </figure>
+</div></section>
+
+<!-- PARTE 1 -->
+<section class="view band" id="v-conceitos"><div class="wrap">
+  <h2>Parte 1 · Conceitos (20 min)</h2>
+  <p class="key">Privacidade decide o direito de usar. Confidencialidade e integridade garantem que a regra não seja burlada. O consentimento é só uma das 10 bases legais do Art. 7º.</p>
+  <div class="grid2" id="concepts" style="margin-top:18px"></div>
+  <div class="card leaf" style="margin-top:18px">
+    <h3>Registro da equipe</h3>
+    <label class="f" for="p1_reflexao">Qual dos quatro conceitos o sistema da sua vida (banco, app de saúde, rede social) mais desrespeita? Dê o exemplo concreto.</label>
+    <textarea id="p1_reflexao" data-k="p1_reflexao"></textarea>
+  </div>
+</div></section>
+
+<!-- DINÂMICA 1 -->
+<section class="view band" id="v-dinamica-1"><div class="wrap">
+  <h2>Dinâmica 1 · Dois ambientes (25 min)</h2>
+  <p>A: 10 min · B: 12 min · socialização: 3 min.</p>
+  <div class="grid2" style="margin-top:14px">
+    <article class="card">
+      <h3>A · Parque público com câmeras de segurança</h3>
+      <p class="law">Base legal que substitui o termo de consentimento</p>
+      <p>Parque inspirado no Villa-Lobos: 120 câmeras, contadores de fluxo nos portões, botões de pânico e sensores de lotação. Placas dizem "Área monitorada". As imagens ficam 30 dias e vão para a GCM quando há ocorrência. Parte das câmeras está integrada ao Smart Sampa, com reconhecimento facial contra bases de foragidos e desaparecidos.</p>
+      <p class="quick"><b>Ponto de partida:</b> ninguém assina termo para entrar no parque. Isso é um problema ou é correto?</p>
+      <label class="f" for="a1">A1 · Qual base legal sustenta as câmeras se o gestor for (a) Prefeitura/GCM e (b) uma concessionária privada? Por que o consentimento não serve?<small>Pistas: Art. 4º III, Art. 7º III e IX, Art. 10, Art. 23</small></label>
+      <textarea id="a1" data-k="a1"></textarea>
+      <label class="f" for="a2">A2 · Imagem de vídeo é dado sensível? Em que momento passa a ser?<small>Art. 5º II, Art. 11</small></label>
+      <textarea id="a2" data-k="a2"></textarea>
+      <label class="f" for="a3">A3 · Mesmo com base válida, que limites o sistema precisa impor?<small>Finalidade, retenção, acesso, compartilhamento, aviso, RIPD</small></label>
+      <textarea id="a3" data-k="a3"></textarea>
+    </article>
+    <article class="card">
+      <h3>B · Vazamento de dados de saúde: cidadãos e VIPs</h3>
+      <p class="law">Caso fictício inspirado no vazamento de 2020 (16 milhões de pacientes de covid-19)</p>
+      <p>A Rede Clínica Horizonte descobre que um desenvolvedor publicou em repositório público um <code>.env</code> com credenciais do prontuário eletrônico. O arquivo ficou exposto por 23 dias, e 2,3 milhões de registros foram acessados: nome, CPF, convênio, exames de HIV, oncologia, gravidez e psiquiatria. Entre eles há cerca de 40 VIPs: um governador, uma cantora, um jogador de seleção e o CEO de um banco de capital aberto. A auditoria mostra ainda que 11 funcionários abriram o prontuário da cantora sem participar do atendimento.</p>
+      <label class="f" for="b1c">B1 · Impactos para o cidadão comum</label><textarea id="b1c" data-k="b1c"></textarea>
+      <label class="f" for="b1v">B1 · Impactos para o VIP</label><textarea id="b1v" data-k="b1v"></textarea>
+      <label class="f" for="b1i">B1 · Impactos para a instituição<small>Art. 42, Art. 48, Art. 52</small></label><textarea id="b1i" data-k="b1i"></textarea>
+      <label class="f" for="b2">B2 · O VIP merece tratamento diferente? Direitos e medidas são a mesma coisa?</label><textarea id="b2" data-k="b2"></textarea>
+      <label class="f" for="b3">B3 · Quem comunica o quê, a quem e em quanto tempo? O "espiar" dos 11 funcionários é incidente?<small>Res. CD/ANPD nº 15/2024</small></label><textarea id="b3" data-k="b3"></textarea>
+    </article>
+  </div>
+</div></section>
+
+<!-- DINÂMICA 2 -->
+<section class="view band" id="v-dinamica-2"><div class="wrap">
+  <h2>Dinâmica 2 · Caso "Operação Passada Certa" (30 min)</h2>
+  <p>Leitura 5 · Pode? 5 · Rede 7 · DPO 5 · Requisitos 8.</p>
+  <div class="grid2" style="margin-top:14px;align-items:start">
+    <article class="card">
+      <h3>O caso</h3>
+      <p>A concessionária do parque contratou a <b>PassoCerto Insights</b> para "contagem de fluxo e segurança". O contrato previa somente contagem agregada por horário. Em quatro meses, sem aviso nem consentimento, a empresa:</p>
+      <ol class="story">
+        <li><div>Gravou a pista de cooper em alta resolução. A visão computacional classificou <b>marca e modelo do tênis, desgaste do solado, pisada, roupa, biotipo, idade estimada e ritmo</b> de cada corredor.</div></li>
+        <li><div>Criou o <b>Índice de Obsolescência Atlética</b> (idade do tênis + idade da pessoa + ritmo) e rotulou parte dos corredores como "obsoletos".</div></li>
+        <li><div>Reidentificou as pessoas cruzando sondas Wi-Fi/Bluetooth dos celulares, uma base comprada de data broker e reconhecimento facial contra fotos públicas de perfis.</div></li>
+        <li><div>Vendeu as audiências para uma marca de tênis, academias e uma corretora de seguro saúde.</div></li>
+        <li><div>Disparou campanhas nas 6 redes. Uma corredora de 62 anos publicou o print no X, e um adolescente da equipe de atletismo também foi alvo.</div></li>
+      </ol>
+    </article>
+    <div>
+      <div class="phone" aria-label="Exemplos de mensagens recebidas pelos titulares">
+        <div class="hdr">Domingo · 09:40</div>
+        <div class="bub">Vimos você no parque domingo às 7h12. Hora de aposentar esse tênis?<small>WhatsApp Business · Marca X</small></div>
+        <div class="bub ad">Seu tênis já tem 14 meses. E você também não é mais o mesmo. Corredores da sua idade se lesionam com tênis velho.<small>Patrocinado · Instagram</small></div>
+      </div>
+      <div class="card leaf" style="margin-top:14px">
+        <h3>Pode?</h3>
+        <div class="seg" id="veredito" role="group" aria-label="Veredito da equipe" style="margin-top:10px">
+          <button type="button" data-v="Pode">Pode</button><button type="button" data-v="Não pode">Não pode</button><button type="button" data-v="Depende">Depende</button>
+        </div>
+        <label class="f" for="fund">Fundamentação (artigos e princípios)<small>Art. 6º I, II, III e IX · Art. 11 · Art. 12 §2º · Art. 14 · Art. 42 · CDC Art. 37 §2º</small></label>
+        <textarea id="fund" data-k="fund"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin:30px 0 4px">O escândalo nas 6 redes</h3>
+  <p class="note">A rede da sua equipe aparece destacada. Responda na caixa abaixo dos cartões.</p>
+  <div class="grid3" id="nets" style="margin-top:10px"></div>
+  <label class="f" for="rede">Análise da equipe para a sua rede</label>
+  <textarea id="rede" data-k="rede"></textarea>
+
+  <div class="grid2" style="margin-top:26px;align-items:start">
+    <article class="card leaf">
+      <h3>Quais são as principais responsabilidades do DPO?</h3>
+      <p class="note">Art. 41 §2º · Res. CD/ANPD nº 18/2024</p>
+      <label class="f" for="dpo">Responsabilidades (liste as principais)</label><textarea id="dpo" data-k="dpo"></textarea>
+      <label class="f" for="dpo2">De quem é o DPO neste caso (concessionária, PassoCerto, marca, plataformas)? O DPO responde pelo erro?</label><textarea id="dpo2" data-k="dpo2"></textarea>
+    </article>
+    <article class="card">
+      <h3>Como os sistemas podem ajudar os titulares?</h3>
+      <p class="note">Mínimo de 2 preventivos e 2 reativos. Pergunta-guia: que componente daria à corredora de 62 anos visibilidade, controle e reparação sobre dados espalhados em 6 redes?</p>
+      <form id="reqf">
+        <div class="row" style="margin-top:8px">
+          <select id="rq_tipo" aria-label="Tipo" style="flex:1 1 150px"><option>Preventivo</option><option>Reativo</option></select>
+          <select id="rq_obj" aria-label="Objetivo para o titular" style="flex:1 1 200px"><option>Evitar</option><option>Detectar e conter</option><option>Devolver controle ao titular</option></select>
+        </div>
+        <label class="f" for="rq_comp">Componente</label>
+        <select id="rq_comp"><option>Borda e câmeras (edge)</option><option>Ingestão e dados</option><option>Motor de inferência (IA)</option><option>APIs e integração com redes</option><option>Portal do titular</option><option>Observabilidade e SOC</option><option>Governança, DPO e contratos</option></select>
+        <label class="f" for="rq_tit">Requisito</label><input type="text" id="rq_tit" placeholder="Ex.: descarte do frame bruto na câmera em até 1 s">
+        <label class="f" for="rq_ac">Critério de aceite e artigo</label><textarea id="rq_ac" placeholder="Como verificar que funciona? Qual artigo atende?"></textarea>
+        <div class="row" style="margin-top:10px;justify-content:space-between"><span class="note" id="rq_msg" aria-live="polite"></span><button class="btn pri" type="submit">Adicionar requisito</button></div>
+      </form>
+      <div class="reqlist" id="myreqs"></div>
+    </article>
+  </div>
+</div></section>
+
+<!-- PLENÁRIA -->
+<section class="view band" id="v-plenaria"><div class="wrap">
+  <div class="row" style="justify-content:space-between"><h2>Plenária · o que o sistema faz pelo titular</h2>
+  <div class="row"><button class="btn" type="button" id="cpTeam">Copiar registro da equipe</button><button class="btn pri" type="button" id="cpAll">Copiar quadro da turma</button></div></div>
+  <div class="card" style="margin-top:16px">
+    <table class="stack"><thead><tr><th>Equipe</th><th>Rede</th><th>Veredito</th><th>Preventivos</th><th>Reativos</th><th>Progresso</th></tr></thead><tbody id="ptab"></tbody></table>
+  </div>
+  <div class="cols3" style="margin-top:18px">
+    <div class="col"><h3>Evitar</h3><div id="c-ev"></div></div>
+    <div class="col"><h3>Detectar e conter</h3><div id="c-dc"></div></div>
+    <div class="col"><h3>Devolver controle ao titular</h3><div id="c-dv"></div></div>
+  </div>
+  <p class="key" style="margin-top:26px">Um termo de consentimento não protege ninguém. Uma arquitetura que respeita a finalidade protege.</p>
+  <p class="sub">Fontes: <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm">Lei 13.709/2018</a> · <a href="https://www.gov.br/anpd/pt-br">ANPD</a> · <a href="https://prefeitura.sp.gov.br/web/seguranca_urbana/w/smart-sampa-chega-a-50-mil-c%C3%A2meras-e-j%C3%A1-supera-em-25-o-previsto-no-programa-de-metas">Smart Sampa, 50 mil câmeras</a> · <a href="https://www.baguete.com.br/noticias/smart-sampa-agora-exige-reconhecimento-facial-de-usuarios">Smart Sampa após exposição</a> · <a href="https://www.welivesecurity.com/br/2020/11/27/senhas-do-ministerio-da-saude-vazam-e-dados-de-16-milhoes-de-pacientes-de-covid-19-sao-expostos/">Vazamento de 2020</a>. Caso PassoCerto e Clínica Horizonte são fictícios.</p>
+</div></section>
+</main>
+
+<dialog id="dlg"><h3>Copie o texto abaixo</h3><p class="note">A cópia automática não foi permitida. Selecione tudo e copie.</p><textarea id="dlgt" readonly></textarea><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" type="button" id="dlgc">Fechar</button></div></dialog>
+
+<script>
+{
+const CONCEPTS=[
+ {t:'Termo de consentimento',law:'Art. 5º XII · Art. 8º · Art. 9º · Art. 11 I',d:'Livre, informado e inequívoco, para finalidade determinada. Termo genérico é nulo; revogar deve ser tão fácil quanto aceitar. Para dado sensível, específico e destacado.',
+  s:[['Saúde','App de telemedicina com "compartilhar com parceiros" escondido no termo: nulo para dado sensível.'],['Banking','Open Finance: consentimento granular, com prazo e revogável no app. O bom exemplo.'],['Segurança pública','Não se apoia em consentimento (Art. 4º III). Dá para recusar o Smart Sampa?'],['Redes sociais','"Aceito tudo" para publicidade comportamental, com caixa pré-marcada.']],q:'Entrar no parque equivale a consentir?'},
+ {t:'Privacidade',law:'Art. 2º · Art. 6º (finalidade, necessidade, transparência, não discriminação)',d:'Autodeterminação informativa: quem coleta, para quê, com quem compartilha, por quanto tempo.',
+  s:[['Saúde','Histórico de farmácia usado para precificar plano de saúde.'],['Banking','Transações usadas para inferir gravidez ou doença; o perfil é dado pessoal (Art. 12 §2º).'],['Segurança pública','Câmera de segurança reaproveitada para outra finalidade: desvio.'],['Redes sociais','Perfis sombra de não usuários montados por pixels.']],q:'Um dado criptografado pode violar a privacidade?'},
+ {t:'Confidencialidade',law:'Art. 46 · Art. 47',d:'Só quem é autorizado acessa: autenticação forte, RBAC/ABAC, criptografia em trânsito e repouso, segregação.',
+  s:[['Saúde','Funcionário que espia o prontuário de celebridade: acesso legítimo ao sistema, ilegítimo ao dado.'],['Banking','Exposição de chaves Pix por falha na API de um parceiro.'],['Segurança pública','Câmeras do Smart Sampa expostas; depois veio a exigência de reconhecimento facial dos operadores.'],['Redes sociais','API que devolve mais campos do que a tela usa (OWASP API3).']],q:'Senha em repositório público quebra qual propriedade?'},
+ {t:'Integridade',law:'Art. 6º V (qualidade dos dados) · Art. 46',d:'Dado exato, completo e não adulterado, com trilha de auditoria confiável.',
+  s:[['Saúde','Alergia apagada no prontuário pode matar.'],['Banking','Troca fraudulenta de chave Pix ou de beneficiário.'],['Segurança pública','Base de foragidos desatualizada gera falso positivo e abordagem indevida.'],['Redes sociais','Perfil falso e deepfake: integridade da identidade.']],q:'Log editável pelo administrador serve como prova?'}];
+const NETS=[
+ {id:1,n:'Instagram',w:'Stories com recorte da própria imagem do corredor gravada no parque, mais geofencing no perímetro.',q:'Quem é controlador: marca, PassoCerto, plataforma? Há controladoria conjunta? Qual o primeiro direito que o titular exerce?'},
+ {id:2,n:'TikTok',w:'Influenciador faz vídeos "tênis de tiozão" com rostos borrados, mas reconhecíveis por roupa, local e horário. Menores aparecem.',q:'Borrar o rosto é anonimizar (Art. 12)? E o Art. 14?'},
+ {id:3,n:'YouTube',w:'Pre-roll "corredores acima de 55 com tênis gasto se machucam 3x mais", segmentado pelo Índice.',q:'Inferir risco de lesão e idade cria dado de saúde e discriminação (Art. 6º IX, Art. 11, Art. 20)?'},
+ {id:4,n:'Facebook',w:'Lookalike dos "obsoletos" vendida a academias e a uma corretora de seguro saúde.',q:'Compartilhar com seguro saúde pode (Art. 11 §5º)?'},
+ {id:4,n:'WhatsApp',w:'Mensagem ativa no WhatsApp Business com o horário exato da corrida, usando telefone obtido de data broker.',q:'Qual a origem do dado e o dever de informá-la (Art. 9º, Art. 18)?'},
+ {id:5,n:'X',w:'A denúncia viraliza; o perfil da marca responde expondo o ritmo da própria titular ("4 km em 38 min").',q:'A resposta de crise é um segundo incidente? Qual o papel do DPO na comunicação?'}];
+const REDE={1:'Instagram',2:'TikTok',3:'YouTube',4:'Facebook + WhatsApp',5:'X'};
+const KEYS=['p1_reflexao','a1','a2','a3','b1c','b1v','b1i','b2','b3','veredito','fund','rede','dpo','dpo2'];
+const LS='t35-lgpd-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let team=1,db=null,mode='local',teams={},exists={},queue={},pend={},timers={};
+for(let i=1;i<=5;i++)teams[i]={reqs:[]};
+try{const t=+localStorage.getItem(LS+'-team');if(t>=1&&t<=5)team=t;const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)for(const k in s)teams[k]=Object.assign({reqs:[]},s[k]);}catch(e){}
+
+$('#concepts').innerHTML=CONCEPTS.map(c=>`<article class="card"><h3>${c.t}</h3><p class="law">${c.law}</p><p>${c.d}</p><dl class="sect">${c.s.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('')}</dl><p class="quick"><b>Pergunta-relâmpago:</b> ${c.q}</p></article>`).join('');
+
+function progress(t){let n=KEYS.filter(k=>(t[k]||'').trim().length>3).length;const r=t.reqs||[];const p=r.filter(x=>x.tipo==='Preventivo').length,q=r.length-p;return Math.min(16,n+(p>=2?1:0)+(q>=2?1:0));}
+function renderTeams(){$('#teams').innerHTML=[1,2,3,4,5].map(i=>`<button class="tbtn" type="button" data-t="${i}" aria-pressed="${i===team}">Equipe ${i}<b>${progress(teams[i])}/16</b></button>`).join('');}
+function fill(){const t=teams[team];document.querySelectorAll('[data-k]').forEach(el=>{if(el!==document.activeElement)el.value=t[el.dataset.k]||''});
+ document.querySelectorAll('#veredito button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===t.veredito)));
+ $('#nets').innerHTML=NETS.map(n=>`<article class="card net${n.id===team?' mine':''}"><span class="tag">Equipe ${n.id}</span><h3 style="margin-top:8px">${n.n}</h3><p>${n.w}</p><p class="q">${n.q}</p></article>`).join('');
+ $('#rede').previousElementSibling.textContent='Análise da Equipe '+team+' · '+REDE[team];
+ const r=t.reqs||[];$('#myreqs').innerHTML=r.length?r.map((x,i)=>reqHtml(x,i,true)).join(''):'<p class="note">Nenhum requisito ainda. Comece por onde o dado nasce: a câmera.</p>';}
+function reqHtml(x,i,del){return `<div class="req"><div class="meta"><span class="chip${x.tipo==='Reativo'?' r':''}">${esc(x.tipo)}</span><span class="chip">${esc(x.comp)}</span>${del?'':`<span class="chip">Equipe ${esc(x.eq)}</span>`}</div><h4>${esc(x.tit)}</h4><p>${esc(x.ac)}</p>${del?`<button class="btn sm" type="button" data-del="${i}">Remover</button>`:''}</div>`;}
+function renderPlen(){$('#ptab').innerHTML=[1,2,3,4,5].map(i=>{const t=teams[i],r=t.reqs||[],p=r.filter(x=>x.tipo==='Preventivo').length;return `<tr><td><b>Equipe ${i}</b></td><td>${REDE[i]}</td><td>${esc(t.veredito||'—')}</td><td class="n">${p}</td><td class="n">${r.length-p}</td><td class="n">${progress(t)}/16</td></tr>`}).join('');
+ const all=[];for(let i=1;i<=5;i++)(teams[i].reqs||[]).forEach(x=>all.push(Object.assign({eq:i},x)));
+ const col=o=>{const l=all.filter(x=>x.obj===o);return l.length?l.map(x=>`<div class="mini"><b>${esc(x.tit)}</b><span>E${esc(x.eq)} · ${esc(x.tipo)} · ${esc(x.comp)}</span></div>`).join(''):'<p class="note">Aguardando as equipes.</p>'};
+ $('#c-ev').innerHTML=col('Evitar');$('#c-dc').innerHTML=col('Detectar e conter');$('#c-dv').innerHTML=col('Devolver controle ao titular');}
+function renderAll(){renderTeams();fill();renderPlen();}
+function setSync(s){$('#sync').textContent=s;}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(teams))}catch(e){}}
+
+async function flush(i){if(!db||mode!=='shared'){saveLocal();setSync('Modo local · salvo neste navegador');return}
+ const data=pend[i];if(!data)return;pend[i]=null;const ref=db.doc('equipes/e'+i);
+ queue[i]=(queue[i]||Promise.resolve()).then(async()=>{setSync('Salvando…');
+  try{if(exists[i])await ref.update(data);else{await ref.set(Object.assign({},teams[i],{atualizado:Date.now()}));exists[i]=true}setSync('Salvo para a turma')}
+  catch(e){if(e&&e.code==='invalid_argument'&&!exists[i]){toLocal('Sem permissão de escrita compartilhada. Modo local: use "Copiar registro da equipe".')}else if(e&&e.code==='invalid_argument'){exists[i]=false;pend[i]=Object.assign({},teams[i]);flush(i)}else setSync('Falha ao salvar, tente de novo')}});}
+function change(k,v,now){const i=team;teams[i][k]=v;pend[i]=Object.assign(pend[i]||{},{[k]:v,atualizado:Date.now()});saveLocal();renderTeams();renderPlen();
+ clearTimeout(timers[i]);timers[i]=setTimeout(()=>flush(i),now?0:900);}
+function toLocal(msg){mode='local';setSync(msg||'Modo local · salvo neste navegador');}
+
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k)change(k,e.target.value)});
+$('#teams').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;team=+b.dataset.t;try{localStorage.setItem(LS+'-team',team)}catch(x){}renderAll();});
+$('#veredito').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;change('veredito',b.dataset.v,true);fill();});
+$('#reqf').addEventListener('submit',e=>{e.preventDefault();const tit=$('#rq_tit').value.trim(),ac=$('#rq_ac').value.trim();
+ if(tit.length<4){$('#rq_msg').textContent='Escreva o requisito.';return}
+ const r=(teams[team].reqs||[]).slice();r.push({tipo:$('#rq_tipo').value,obj:$('#rq_obj').value,comp:$('#rq_comp').value,tit,ac});
+ change('reqs',r,true);$('#rq_tit').value='';$('#rq_ac').value='';$('#rq_msg').textContent='Requisito registrado.';fill();});
+$('#myreqs').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const r=(teams[team].reqs||[]).slice();r.splice(+b.dataset.del,1);change('reqs',r,true);fill();});
+
+function teamText(i){const t=teams[i],L=[`# Equipe ${i} · ${REDE[i]}`,'',`Parte 1: ${t.p1_reflexao||''}`,'',`A1: ${t.a1||''}`,`A2: ${t.a2||''}`,`A3: ${t.a3||''}`,'',`B1 cidadão: ${t.b1c||''}`,`B1 VIP: ${t.b1v||''}`,`B1 instituição: ${t.b1i||''}`,`B2: ${t.b2||''}`,`B3: ${t.b3||''}`,'',`Pode? ${t.veredito||''}`,`Fundamentação: ${t.fund||''}`,`Rede: ${t.rede||''}`,`DPO: ${t.dpo||''}`,`De quem é o DPO: ${t.dpo2||''}`,'','Requisitos:'];
+ (t.reqs||[]).forEach((x,j)=>L.push(`${j+1}. [${x.tipo} · ${x.obj} · ${x.comp}] ${x.tit}: ${x.ac}`));return L.join('\n');}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);setSync('Copiado')}catch(e){$('#dlgt').value=txt;try{$('#dlg').showModal()}catch(x){$('#dlg').setAttribute('open','')}}}
+$('#cpTeam').addEventListener('click',()=>copy(teamText(team)));
+$('#cpAll').addEventListener('click',()=>copy([1,2,3,4,5].map(teamText).join('\n\n---\n\n')));
+$('#dlgc').addEventListener('click',()=>{try{$('#dlg').close()}catch(e){$('#dlg').removeAttribute('open')}});
+
+const VIEWS=['roteiro','conceitos','dinamica-1','dinamica-2','plenaria'];
+function route(){const h=(location.hash||'').slice(1);const v=VIEWS.includes(h)?h:'roteiro';VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+
+const BL=[[5,'Abertura'],[25,'Parte 1 · Conceitos'],[50,'Dinâmica 1'],[80,'Dinâmica 2'],[90,'Plenária']];
+let el=0,run=false,tick=null;
+function drawClock(){const r=Math.max(0,5400-el),m=Math.floor(r/60),s=r%60;$('#clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');const min=el/60;$('#blk').textContent=(BL.find(b=>min<b[0])||BL[4])[1];$('#tgo').textContent=run?'Pausar':'Iniciar';}
+$('#tgo').addEventListener('click',()=>{run=!run;clearInterval(tick);if(run)tick=setInterval(()=>{el++;if(el>=5400){run=false;clearInterval(tick)}drawClock()},1000);drawClock();});
+
+route();renderAll();drawClock();setSync('Conectando…');
+(async()=>{let to=setTimeout(()=>{if(mode!=='shared')toLocal('Base da turma indisponível · modo local')},10000);
+ try{for(let n=0;n<40&&!(window.claude&&window.claude.use);n++)await new Promise(r=>setTimeout(r,100));
+  if(!(window.claude&&window.claude.use)){clearTimeout(to);toLocal();return}
+  db=await window.claude.use('db');if(!db){clearTimeout(to);toLocal();return}
+  try{const u=await window.claude.use('user');const c=u&&u.can?await u.can('data.write'):null;if(c===false){clearTimeout(to);toLocal('Você está como leitor · modo local. Use "Copiar registro da equipe".');db=null;return}}catch(e){}
+  mode='shared';
+  db.collection('equipes').onSnapshot(snap=>{clearTimeout(to);snap.docs.forEach(d=>{const m=/^e([1-5])$/.exec(d.id);if(!m||!d.exists)return;const i=+m[1];exists[i]=true;const v=d.data()||{};
+    const o={reqs:[]};KEYS.forEach(k=>{if(typeof v[k]==='string')o[k]=v[k]});if(Array.isArray(v.reqs))o.reqs=v.reqs.filter(x=>x&&typeof x==='object').map(x=>({tipo:String(x.tipo||''),obj:String(x.obj||''),comp:String(x.comp||''),tit:String(x.tit||''),ac:String(x.ac||'')}));
+    if(pend[i]){for(const k in pend[i])if(k!=='atualizado')o[k]=pend[i][k]}teams[i]=o;});
+   if(!snap.metadata.fromCache)setSync('Conectado à base da turma');renderAll();},
+   err=>{clearTimeout(to);toLocal('Base da turma indisponível · modo local');});
+ }catch(e){clearTimeout(to);toLocal();}})();
+}
+</script>
+</body>
+</html>
