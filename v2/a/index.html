@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T35 · Privacidade no Parque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/estilo.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">T35 · Privacidade no mundo digital<small id="versao"></small></div>
+  <label class="selteam">Equipe <select id="selteam" aria-label="Sua equipe"><option value="">—</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+</div>
+<div class="wrap sub"><nav class="trilha" id="trilha" aria-label="Etapas da aula"></nav><div class="onde" id="onde"></div></div></header>
+<main class="wrap"><article class="etapa" id="etapa" aria-live="polite"></article></main>
+<nav class="nav" aria-label="Navegação entre etapas"><div class="wrap">
+  <button class="btn" type="button" id="ant">← Anterior</button><span class="lbl" id="navlbl"></span><button class="btn pri" type="button" id="prox">Próxima etapa →</button>
+</div></nav>
+<div class="equipe-gate" id="gate" hidden><div class="box"><h2>Qual é a sua equipe?</h2><p class="nota">Escolha uma vez. Dá para trocar depois no topo da página.</p>
+  <div class="grade"><button type="button" data-t="1">1</button><button type="button" data-t="2">2</button><button type="button" data-t="3">3</button><button type="button" data-t="4">4</button><button type="button" data-t="5">5</button></div></div></div>
+<dialog id="dlg"><h3>Copie o texto abaixo</h3><p class="nota">A cópia automática não foi permitida. Selecione tudo e copie.</p><textarea id="dlgt" readonly></textarea><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" type="button" id="dlgc">Fechar</button></div></dialog>
+<script>window.MODO="a";</script>
+<script src="../shared/conteudo.js"></script>
+<script src="../shared/motor.js"></script>
+</body>
+</html>

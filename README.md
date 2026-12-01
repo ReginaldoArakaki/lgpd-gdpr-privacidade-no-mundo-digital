@@ -11,6 +11,7 @@ Material do encontro de 90 minutos sobre proteção de dados: consentimento, pri
 | `aula/` | Roteiro de 90 min (Conceitos, Dinâmica 1, Dinâmica 2, Plenária), estudo de caso, gabarito do professor e notas de revisão |
 | `pagina-equipes/` | Página navegável para as 5 equipes registrarem reflexões e requisitos arquiteturais |
 | `autoestudos/` | Autoestudos 1, 2 e 3 da semana (LGPD, valor da informação, DPO e ANPD) |
+| `v2/` | Três alternativas da página das equipes (A: Miro, B: site, C: site + card para o Miro), modo professor com QR por etapa e página de avaliação |
 | `referencias/` | Slides "Arquitetura da Privacidade de Dados" (PDF) |
 
 ## Roteiro resumido

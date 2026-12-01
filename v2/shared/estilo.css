@@ -1,0 +1,93 @@
+/* VOICE: sala de aula objetiva; o aluno vê uma etapa por vez e sabe o que fazer agora.
+   IDEA: trilha do parque, uma estação por etapa; o quadro Miro aparece como uma planta onde a equipe cola o post-it.
+   PICTURE: régua de etapas no topo e, nas versões A e C, a planta do board com o frame e a coluna da equipe acesas.
+   COLOUR and TYPE: verde de parque dominante, papel claro, laranja de alerta; Archivo + Inter.
+   LAYOUT: barra fixa com equipe e progresso, etapa em coluna única, barra inferior com Anterior e Próxima. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfcfa,#0f1a15);--ink:light-dark(#13261d,#e7f0ea);--mut:light-dark(#4d6258,#a9bdb2);
+--park:light-dark(#1d5a3f,#7fd1a3);--parkd:#123826;--leaf:light-dark(#e3f0e7,#17291f);
+--line:light-dark(#cfe0d4,#2a4335);--card:light-dark(#ffffff,#15231c);--alert:light-dark(#d9431e,#ff7a55);--alerts:light-dark(#fde9e2,#3a1f16);
+--field:light-dark(#ffffff,#0f1a15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px);font-weight:800}h2{font-size:22px;font-weight:800}h3{font-size:18px;font-weight:700}
+p{margin:.4em 0 .8em;max-width:70ch}
+.wrap{max-width:920px;margin:0 auto;padding:0 max(4vw,16px)}
+.top{background:var(--parkd);color:#eaf5ee;position:sticky;top:0;z-index:10}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-block:10px}
+.brand{font:800 16px Archivo,sans-serif}.brand small{font:500 13px Inter;opacity:.75;margin-left:6px}
+.selteam{display:flex;gap:6px;align-items:center;font-size:14px}
+.selteam select{min-height:40px;border-radius:8px;border:1px solid #3d6b55;background:#1b4a34;color:#eaf5ee;font:600 15px Inter;padding:4px 8px}
+.trilha{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;padding:0 0 10px}
+.trilha a{display:block;height:8px;border-radius:4px;background:#2f5e47}
+.trilha a.feito{background:#7fd1a3}.trilha a.agora{background:#ff7a55}
+.onde{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding-bottom:10px;flex-wrap:wrap}
+.onde b{font-weight:700}
+.etapa{padding:clamp(20px,3vw,36px) 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px;color:var(--mut);font-size:14px}
+.relogio{display:inline-flex;gap:8px;align-items:center}.relogio strong{font:800 20px Archivo;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.destaque{border-left:4px solid var(--park);padding:4px 0 4px 14px;font-weight:600;font-size:17px}
+.nota{font-size:14px;color:var(--mut)}
+.bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,24px);margin-top:18px}
+.bloco.leaf{background:var(--leaf);border-color:transparent}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px;margin-top:12px}
+.conc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.conc .law{font-size:13px;font-weight:600;color:var(--park);margin:2px 0 6px}
+.conc p{font-size:15px;margin:.3em 0}
+.conc .q{background:var(--alerts);border-radius:8px;padding:8px 10px;font-size:14px}
+.rede{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.rede.minha{border:2px solid var(--alert)}
+.rede .tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--leaf);color:var(--park)}
+.rede.minha .tag{background:var(--alert);color:#fff}
+.rede p{font-size:15px;margin:.3em 0}
+.historia{padding-left:1.3em}.historia li{margin:.3em 0}
+.celular{max-width:330px;margin:12px auto;background:var(--parkd);border-radius:24px;padding:14px}
+.bolha{background:#eaf5ee;color:#13261d;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:15px;margin:8px 0}
+.bolha.anuncio{background:#fff3c7}.bolha small{display:block;font-size:12px;opacity:.6;text-align:right}
+label.f{display:block;font-weight:700;margin:16px 0 6px}
+label.f small{display:block;font-weight:400;color:var(--mut);font-size:14px}
+textarea,input[type=text],select{width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:92px;resize:vertical}
+.cont{font-size:12px;color:var(--mut);text-align:right;margin-top:2px}
+:focus-visible{outline:3px solid var(--alert);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:600 15px Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--park);color:var(--bg);border-color:var(--park)}
+.btn.alerta{background:var(--alert);color:#fff;border-color:var(--alert)}
+.btn.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.seg button{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:600 15px Inter}
+.seg button[aria-pressed=true]{background:var(--alert);border-color:var(--alert);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.req{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--card);margin-top:8px}
+.req .chips{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:700}
+.chip{padding:2px 8px;border-radius:999px;background:var(--leaf);color:var(--park)}.chip.r{background:var(--alerts);color:var(--alert)}
+.req h4{margin:4px 0 2px;font-size:16px}.req p{margin:0;font-size:14px;color:var(--mut)}
+/* Miro */
+.miro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:700px){.miro{grid-template-columns:minmax(0,1fr)}}
+.planta svg{width:100%;height:auto;display:block}
+.postits{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.postit{width:150px;min-height:110px;padding:10px;font-size:14px;line-height:1.35;color:#2a2a1f;box-shadow:0 2px 0 rgba(0,0,0,.12);border-radius:2px}
+.postit.amarelo{background:#fff2a8}.postit.azul{background:#cde6ff}.postit.rosa{background:#ffd6e5}.postit.laranja{background:#ffd3b0}
+.postit.verde{background:#cfeec7}.postit.verde-claro{background:#e4f6c9}.postit.roxo{background:#e5d7ff}.postit.branco{background:#f4f4ef}
+.card-miro{background:#fff2a8;color:#2a2a1f;padding:14px;border-radius:2px;box-shadow:0 2px 0 rgba(0,0,0,.12);font-size:15px;white-space:pre-wrap;max-width:420px;margin-top:10px}
+.passos{margin:6px 0 0;padding-left:1.2em}.passos li{margin:.3em 0}
+/* rodapé de navegação */
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:10}
+.nav .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:12px}
+.nav .lbl{font-size:14px;color:var(--mut);text-align:center;flex:1}
+.msg{font-size:14px;color:var(--park);font-weight:600;min-height:1.2em}
+.equipe-gate{position:fixed;inset:0;background:rgba(10,26,18,.86);display:grid;place-items:center;z-index:20;padding:16px}
+.equipe-gate[hidden]{display:none}
+.equipe-gate .box{background:var(--card);color:var(--ink);border-radius:16px;padding:24px;max-width:420px;width:100%}
+.equipe-gate .grade{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.equipe-gate button{min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--leaf);color:var(--ink);font:800 20px Archivo;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+pre.registro{white-space:pre-wrap;background:var(--leaf);border-radius:10px;padding:12px;font:14px/1.5 Inter,sans-serif;max-height:340px;overflow:auto}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);max-width:min(640px,92vw);width:100%}
+dialog textarea{min-height:240px;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.etapa{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.top .wrap.sub{display:block;padding-block:0}
+.trilha a{background:#3f7458}
+@media(max-width:600px){.top{position:static}.brand small{display:block;margin:2px 0 0}}

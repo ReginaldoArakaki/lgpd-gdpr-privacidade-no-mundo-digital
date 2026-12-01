@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T35 v2 · Três alternativas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/estilo.css">
+<style>
+body{padding-bottom:40px}
+.alts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+@media(max-width:820px){.alts{grid-template-columns:minmax(0,1fr)}}
+.alt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.alt .letra{font:800 40px Archivo;color:var(--alert);line-height:1}
+.alt ul{margin:0;padding-left:1.1em;font-size:15px}.alt li{margin:.2em 0}
+.alt .row{margin-top:auto}
+.rub input{width:64px;min-height:40px;text-align:center;font:600 16px Inter;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+.rub td.n,.rub th.n{text-align:center}
+.rub tfoot td{font-weight:800;font-size:18px;border-top:2px solid var(--ink)}
+.pal{font-size:12px;color:var(--mut);display:block}
+.scroll{overflow-x:auto}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:640px){.frames{grid-template-columns:minmax(0,1fr)}}
+.fr{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);font-size:14px}
+.fr b{display:block;font:800 15px Archivo}
+.dot{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap" style="padding-block:14px">
+  <div class="brand">T35 · Página das equipes v2<small>três alternativas para avaliar</small></div>
+  <a class="btn sm" href="professor.html" style="background:#eaf5ee;color:#123826;border-color:#eaf5ee">Modo professor</a>
+</div></header>
+<main class="wrap">
+<section class="etapa">
+  <h1>Onde o aluno registra: no site, no Miro ou nos dois?</h1>
+  <p>As três versões têm a mesma navegação nova: uma etapa por tela, régua de progresso, “Etapa 3 de 9”, Anterior/Próxima e QR code por etapa no modo professor. O que muda é só <b>onde a equipe registra a resposta</b>. Assim a comparação mede essa decisão, e não a navegação.</p>
+  <div class="alts">
+    <article class="alt"><span class="letra">A</span><h2>Site orienta, Miro registra</h2>
+      <ul><li>O site não tem campos: mostra a instrução, o frame do board, a coluna da equipe e os post-its a colar.</li><li>Planta do board com o lugar certo aceso.</li><li>Plenária acontece no próprio Miro.</li></ul>
+      <div class="row"><a class="btn pri" href="a/#etapa-3">Abrir versão A</a></div></article>
+    <article class="alt"><span class="letra">B</span><h2>Só o site, sem Miro</h2>
+      <ul><li>Campos completos em cada etapa, salvos no navegador.</li><li>Formulário de requisitos com tipo, componente e critério de aceite.</li><li>Na plenária, a equipe copia o registro e envia ao professor.</li></ul>
+      <div class="row"><a class="btn pri" href="b/#etapa-3">Abrir versão B</a></div></article>
+    <article class="alt"><span class="letra">C</span><h2>Site estrutura, Miro expõe</h2>
+      <ul><li>Campos curtos (até 220 caracteres) que forçam síntese.</li><li>Cada etapa gera um card padronizado (“E3 · Dinâmica 1-A · Base legal: …”) para colar no Miro.</li><li>Planta do board mostra onde colar.</li></ul>
+      <div class="row"><a class="btn pri" href="c/#etapa-3">Abrir versão C</a></div></article>
+  </div>
+</section>
+
+<section class="bloco">
+  <h2>Avaliação das alternativas</h2>
+  <p class="nota">Notas de 1 (ruim) a 5 (ótimo). O número pequeno é o meu palpite inicial; substitua pelo que você observar. Fica salvo neste navegador.</p>
+  <div class="scroll"><table class="rub"><thead><tr><th>Critério</th><th class="n">A</th><th class="n">B</th><th class="n">C</th></tr></thead><tbody id="rub"></tbody>
+  <tfoot><tr><td>Total</td><td class="n" id="ta"></td><td class="n" id="tb"></td><td class="n" id="tc"></td></tr></tfoot></table></div>
+  <label class="f" for="obs">Observações da aula (o que travou, perguntas recorrentes, surpresas)</label>
+  <textarea id="obs"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn pri" type="button" id="copiar">Copiar avaliação</button><span class="msg" id="msg" aria-live="polite"></span></div>
+</section>
+
+<section class="bloco leaf">
+  <h2>Como testar na próxima turma</h2>
+  <ol class="passos">
+    <li><b>Distribuição:</b> E1 e E2 na versão A, E3 na versão B, E4 e E5 na versão C. No modo professor, alterne o QR entre as versões.</li>
+    <li><b>Medir em cada etapa:</b> minutos até o primeiro registro, quantas vezes a equipe pergunta “onde eu coloco isso?” e se a etapa terminou registrada.</li>
+    <li><b>Qualidade:</b> nota 0 a 2 por etapa (0 vazio, 1 genérico, 2 com artigo e exemplo concreto).</li>
+    <li><b>Fechamento:</b> 1 pergunta aos alunos: “em qual momento você se perdeu?”.</li>
+  </ol>
+</section>
+
+<section class="bloco">
+  <h2>Planta do board no Miro (versões A e C)</h2>
+  <p>Monte um board com 9 frames, em grade de 3 × 3, na ordem abaixo. Em cada frame, 5 colunas: Equipe 1 a Equipe 5. Deixe um post-it modelo de cada cor no topo do frame.</p>
+  <div class="frames" id="frames"></div>
+  <p class="nota" style="margin-top:12px">Cores: <span class="dot" style="background:#fff2a8"></span>amarelo abertura e conceitos · <span class="dot" style="background:#cde6ff"></span>azul parque · <span class="dot" style="background:#ffd6e5"></span>rosa saúde · <span class="dot" style="background:#ffd3b0"></span>laranja veredito e reativos · <span class="dot" style="background:#e4f6c9"></span>verde-claro redes · <span class="dot" style="background:#e5d7ff"></span>roxo DPO · <span class="dot" style="background:#cfeec7"></span>verde preventivos.</p>
+  <p class="nota">Frame 08 · Plenária: em vez de colunas por equipe, use 3 colunas: Evitar, Detectar e conter, Devolver controle ao titular. Para o link do board aparecer como botão nas versões A e C, preencha <code>MIRO_URL</code> em <code>v2/shared/conteudo.js</code>.</p>
+</section>
+</main>
+<dialog id="dlg"><h3>Copie o texto abaixo</h3><textarea id="dlgt" readonly></textarea><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn" type="button" id="dlgc">Fechar</button></div></dialog>
+<script src="shared/conteudo.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), K = "t35v2-aval";
+const CRIT = [["O aluno sabe onde está e o que fazer", 3, 5, 4], ["O professor vê as equipes ao vivo", 5, 1, 4], ["Qualidade e estrutura da resposta", 2, 4, 5], ["Risco institucional e contas", 3, 5, 3], ["Esforço de preparação por aula", 4, 4, 2], ["Registro aproveitável para avaliação", 2, 3, 4]];
+let S = {n: {}, obs: ""};
+try { const s = JSON.parse(localStorage.getItem(K) || "null"); if (s) S = Object.assign(S, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} };
+$("#rub").innerHTML = CRIT.map((c, i) => `<tr><td>${c[0]}</td>${["a", "b", "c"].map((v, j) => `<td class="n"><input type="number" min="1" max="5" step="1" data-n="${v}${i}" aria-label="${c[0]}, versão ${v.toUpperCase()}" value="${S.n[v + i] ?? ""}"><span class="pal">palpite ${c[j + 1]}</span></td>`).join("")}</tr>`).join("");
+$("#obs").value = S.obs || "";
+function tot() { ["a", "b", "c"].forEach(v => { let t = 0, k = 0; CRIT.forEach((c, i) => { const x = +S.n[v + i]; if (x >= 1 && x <= 5) { t += x; k++; } }); $("#t" + v).textContent = k ? `${t} / ${k * 5}` : "—"; }); }
+document.addEventListener("input", e => { const n = e.target.dataset.n; if (n) { const x = Math.round(+e.target.value); S.n[n] = x >= 1 && x <= 5 ? x : ""; } if (e.target.id === "obs") S.obs = e.target.value; save(); tot(); });
+$("#frames").innerHTML = window.T35.ETAPAS.map((e, i) => `<div class="fr"><b>${String(i).padStart(2, "0")} · ${e.curto}</b>${e.miro.postits.map(p => p[1]).join(" · ")}</div>`).join("");
+function txt() { return ["Avaliação T35 v2", ...CRIT.map((c, i) => `${c[0]}: A=${S.n["a" + i] || "—"} B=${S.n["b" + i] || "—"} C=${S.n["c" + i] || "—"}`), `Totais: A ${$("#ta").textContent} · B ${$("#tb").textContent} · C ${$("#tc").textContent}`, "", "Observações:", S.obs || "—"].join("\n"); }
+document.addEventListener("click", e => {
+  if (e.target.id === "copiar") { const t = txt(); try { navigator.clipboard.writeText(t).then(() => $("#msg").textContent = "Copiado.", () => { $("#dlgt").value = t; $("#dlg").showModal(); }); } catch (x) { $("#dlgt").value = t; $("#dlg").setAttribute("open", ""); } }
+  if (e.target.id === "dlgc") { try { $("#dlg").close(); } catch (x) { $("#dlg").removeAttribute("open"); } }
+});
+tot();
+}
+</script>
+</body>
+</html>

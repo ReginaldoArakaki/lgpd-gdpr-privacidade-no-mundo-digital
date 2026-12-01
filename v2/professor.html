@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T35 · Modo professor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/estilo.css">
+<style>
+body{padding-bottom:24px}
+.palco{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;padding:28px 0}
+@media(max-width:760px){.palco{grid-template-columns:minmax(0,1fr)}}
+.grande{font-size:clamp(34px,5vw,60px)}
+.num{font:800 22px Archivo;color:var(--alert)}
+.qr{background:#fff;border-radius:16px;padding:18px;display:grid;place-items:center;gap:8px}
+.qr #qr img,.qr #qr canvas{width:min(320px,70vw)!important;height:auto!important}
+.qr p{color:#13261d;font-size:14px;text-align:center;word-break:break-all;margin:0}
+.lista{display:flex;flex-wrap:wrap;gap:6px}
+.lista button{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Inter;cursor:pointer}
+.lista button[aria-pressed=true]{background:var(--park);color:var(--bg);border-color:var(--park)}
+.relg{font:800 clamp(40px,6vw,72px) Archivo;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="brand">T35 · Modo professor<small>projete esta tela</small></div>
+  <div class="seg" id="ver" role="group" aria-label="Versão em uso" style="margin:0">
+    <button type="button" data-m="a">Versão A</button><button type="button" data-m="b">Versão B</button><button type="button" data-m="c">Versão C</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="palco">
+    <div>
+      <p class="num" id="pnum"></p>
+      <h1 class="grande" id="ptit"></h1>
+      <p class="relg" id="prel">00:00</p>
+      <div class="row"><button class="btn pri" type="button" id="go">Iniciar</button><button class="btn" type="button" id="zera">Zerar</button><button class="btn" type="button" id="pant">← Etapa anterior</button><button class="btn" type="button" id="pprox">Próxima etapa →</button></div>
+    </div>
+    <div class="qr"><div id="qr"></div><p id="qurl"></p><p><b>Aponte a câmera para abrir esta etapa</b></p></div>
+  </div>
+  <h2>Etapas</h2>
+  <div class="lista" id="lista" style="margin-top:10px"></div>
+  <p class="nota" style="margin-top:18px">Com várias versões em teste ao mesmo tempo, troque a versão no topo para mostrar o QR de cada grupo de equipes.</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="shared/conteudo.js"></script>
+<script>
+{
+const E = window.T35.ETAPAS, $ = s => document.querySelector(s);
+let m = "c", i = 0, seg = 0, run = false, tk = null, qr = null;
+try { const s = JSON.parse(localStorage.getItem("t35v2-prof") || "null"); if (s) { m = s.m || m; i = s.i || 0; } } catch (e) {}
+const fmt = s => { const n = Math.max(0, s); return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0"); };
+function url() { return new URL(m + "/#etapa-" + (i + 1), location.href).href; }
+function draw() {
+  const et = E[i];
+  $("#pnum").textContent = `Etapa ${i + 1} de ${E.length} · ${et.min} min`;
+  $("#ptit").textContent = et.titulo;
+  $("#prel").textContent = fmt(et.min * 60 - seg);
+  $("#go").textContent = run ? "Pausar" : "Iniciar";
+  document.querySelectorAll("#ver button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m)));
+  $("#lista").innerHTML = E.map((e, k) => `<button type="button" data-i="${k}" aria-pressed="${k === i}">${k + 1}. ${e.curto}</button>`).join("");
+  $("#qurl").textContent = url();
+  const box = $("#qr"); box.innerHTML = "";
+  if (window.QRCode) qr = new QRCode(box, {text: url(), width: 320, height: 320, colorDark: "#13261d", colorLight: "#ffffff"});
+  else box.textContent = "QR indisponível: use o endereço abaixo.";
+  try { localStorage.setItem("t35v2-prof", JSON.stringify({m, i})); } catch (e) {}
+}
+function ir(k) { i = Math.min(E.length - 1, Math.max(0, k)); seg = 0; run = false; clearInterval(tk); draw(); }
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.m) { m = b.dataset.m; draw(); }
+  else if (b.dataset.i) ir(+b.dataset.i);
+  else if (b.id === "pant") ir(i - 1);
+  else if (b.id === "pprox") ir(i + 1);
+  else if (b.id === "zera") { seg = 0; draw(); }
+  else if (b.id === "go") { run = !run; clearInterval(tk); if (run) tk = setInterval(() => { seg++; $("#prel").textContent = fmt(E[i].min * 60 - seg); if (seg >= E[i].min * 60) { run = false; clearInterval(tk); $("#go").textContent = "Iniciar"; } }, 1000); $("#go").textContent = run ? "Pausar" : "Iniciar"; }
+});
+draw();
+}
+</script>
+</body>
+</html>
